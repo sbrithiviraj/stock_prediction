@@ -34,6 +34,10 @@ jobs:
       # GitHub runners are wiped after every run, so the database and models live in Azure Blob Storage
       - name: Download database and models
         run: |
+          if [ -z "${AZURE_STORAGE_CONNECTION_STRING:-}" ]; then
+            echo "::error::Missing required GitHub Actions secret AZURE_STORAGE_CONNECTION_STRING. Add the Azure Storage connection string in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
           az storage container create --name "$CONTAINER" --output none
           mkdir -p db models
           az storage blob download-batch --source "$CONTAINER" --destination . --pattern 'db/*' --output none
